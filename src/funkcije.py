@@ -92,6 +92,10 @@ CSV_POT4_k = KOREN_PROJEKTA / "rezultati" / "rezultati4_k.csv"
 CSV_POT4_s = KOREN_PROJEKTA / "rezultati" / "rezultati4_s.csv"
 CSV_POT5 = KOREN_PROJEKTA / "rezultati" / "rezultati5.csv"
 CSV_POT6 = KOREN_PROJEKTA / "rezultati" / "rezultati6.csv"
+CSV_POT7 = KOREN_PROJEKTA / "rezultati" / "rezultati_nal3.csv"
+CSV_POT7_POVZETEK = KOREN_PROJEKTA / "rezultati" / "povzetek_subkubicni.csv"
+CSV_POT7_IZJEME = KOREN_PROJEKTA / "rezultati" / "izjeme_subkubicni.csv"
+
 
 
 def shrani_v_csv(vrstica, pot=CSV_POT):
@@ -184,6 +188,7 @@ def zapis_csv(G, druzina, parametri, metoda, pot_csv=CSV_POT):
     }
     # shranimo vrstico:
     shrani_v_csv(vrstica, pot_csv)
+    return vrstica
     # return rezultat
 
 
