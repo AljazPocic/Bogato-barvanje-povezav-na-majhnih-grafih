@@ -258,11 +258,7 @@ def testiraj_snarke(pot_csv=CSV_POT6, metode=("SAT",)):
 
         print(f"Število vozlišč: {n}")
 
-<<<<<<< HEAD
 # opravljeno je bilo testiranje za snarke z obsegom več ali enako 4, z 10, 18, 20, 22, 24, 26, 28 vozlišči
-# rezultati so shranjeni v "rezultati6.csv"
-=======
-# opravljeno je bilo testiranje za snarke z obsegom več ali enako 4, z 10, 18, 20, 22, 24, 26 vozlišči
 # rezultati so shranjeni v "rezultati6.csv"
 
 
@@ -389,4 +385,3 @@ def testiraj_vse_subkubicne(n_od, n_do):
                 st_napak
             ])
 
->>>>>>> 4f8b0f8 (Dodana tretja naloga)
