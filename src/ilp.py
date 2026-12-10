@@ -11,10 +11,13 @@ from sage.numerical.mip import MIPSolverException
 from src.rich import is_rich_coloring, lower_bound
 
 
-def rich_coloring_ilp(G, k, solver="GLPK"):
+def rich_coloring_ilp(G, k, solver="GLPK", timelimit=None):
     """Vrne bogato barvanje povezav grafa G s k barvami
     kot slovar {(u, v): barva} ali None, če tako barvanje ne obstaja.
     solver..."GLPK" (privzeto).
+    timelimit...časovna omejitev reševanja v sekundah (privzeto None = brez omejitve).
+        Če je presežena, funkcija sproži TimeoutError (in NE vrne None,
+        saj None pomeni, da bogato k-barvanje ne obstaja).
     Spremenljivke (binarne):
         x[e, c] = 1  natanko tedaj, ko ima povezava e barvo c,
         r[e] = 1  pomeni, da zahtevamo, da je e bogata."""
@@ -28,6 +31,8 @@ def rich_coloring_ilp(G, k, solver="GLPK"):
         return None
 
     p = MixedIntegerLinearProgram(maximization=False, solver=solver)
+    if timelimit is not None:
+        p.solver_parameter("timelimit", timelimit)
     x = p.new_variable(binary=True)
     r = p.new_variable(binary=True)
 
@@ -63,7 +68,11 @@ def rich_coloring_ilp(G, k, solver="GLPK"):
         p.add_constraint(x[e, c] == 1)
     try:
         p.solve()
-    except MIPSolverException:
+    except MIPSolverException as e:
+        # Solver sproži isto izjemo, ko rešitev ne obstaja in ko poteče čas.
+        # Prekinitve ne smemo razumeti kot "ne obstaja", sicer bi bil k napačen.
+        if "time limit" in str(e):
+            raise TimeoutError(f"ILP ni končal v {timelimit} s")
         return None  # bogato k-barvanje ne obstaja
 
     # Iz vrednosti x[e, c] preberemo barvanje (> 0.5 zaradi zaokrožitvenih napak)
@@ -71,12 +80,12 @@ def rich_coloring_ilp(G, k, solver="GLPK"):
     return {e: c for e in E for c in range(k) if X[e, c] > 0.5}
 
 
-def rich_chromatic_index_ilp(G, solver="GLPK"):
+def rich_chromatic_index_ilp(G, solver="GLPK", timelimit=None):
     """Vrne par (χ'_r(G), bogato barvanje s χ'_r(G) barvami).
     Začne pri spodnji meji in povečuje k dokler ILP ne najde barvanja"""
     k = lower_bound(G)
     while True:
-        col = rich_coloring_ilp(G, k, solver=solver)
+        col = rich_coloring_ilp(G, k, solver=solver, timelimit=timelimit)
         if col is not None:
             # Rezultat solverja vedno preverimo z neodvisno funkcijo.
             assert is_rich_coloring(G, col), "ILP je vrnil napačno barvanje!"
