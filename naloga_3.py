@@ -5,11 +5,11 @@ from sage.all import graphs
 
 
 #####################################################################
-# 3. NALOGA – VSI POVEZANI PODKUBIČNI GRAFI MAJHNEGA REDA
+# 3. NALOGA – VSI POVEZANI SUBKUBIČNI GRAFI MAJHNEGA REDA
 
 def testiraj_vse_subkubicne(n_od, n_do):
     """
-    Testira vse povezane podkubične grafe od reda n_od do n_do.
+    Testira vse povezane subkubične grafe od reda n_od do n_do.
 
     Za vsak graf:
       - izračuna bogati kromatični indeks s SAT,
@@ -57,7 +57,7 @@ def testiraj_vse_subkubicne(n_od, n_do):
         max_kr_indeks = 0
 
 
-        # Generiramo vse povezane podkubične grafe reda n.
+        # Generiramo vse povezane subkubične grafe reda n.
         generator = graphs.nauty_geng(f"{n} -c -D3")
 
         for i, G in enumerate(generator, start=1):
@@ -126,4 +126,3 @@ def testiraj_vse_subkubicne(n_od, n_do):
             ])
 
 
-testiraj_vse_subkubicne(15, 15)
