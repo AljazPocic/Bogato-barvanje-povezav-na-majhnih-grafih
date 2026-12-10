@@ -230,7 +230,7 @@ def testiraj_fulereni(n_od, n_do, korak=2, pot_csv=CSV_POT5):
         print(f"Fulereni n={n}: testiranih {st_testiranih} grafov", flush=True)
 
 
-# opravljeno testiranje za fulerene z vozlišči od 2 do 42
+# opravljeno testiranje za fulerene z vozlišči od 20 do 68 (ročno ustavljeno po 49 grafih)
 # rezultati so shranjeni v "rezultati5.csv"
 
 ##########################################################################################################################
