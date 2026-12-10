@@ -58,10 +58,9 @@ def testiraj_prizme(n_od, n_do, korak=1, pot_csv=CSV_POT1):
 def testiraj_mobiusove_lestve(n_od, n_do, korak=1, pot_csv=CSV_POT2):
     """ Testira Möbiusove lestve C_(2n)(1,n)
 
-    n_od, n_do : najmanjša in največja dolžina cikla n (OBE meji sta vključeni);
-                 prizma z dolžino cikla n ima 2n vozlišč, n mora biti vsaj 3
+    n_od, n_do : najmanjši in največji n (OBE meji sta vključeni);
     korak      : razmik med zaporednimi n (privzeto 1)
-    pot_csv    : CSV datoteka, kamor se zapisujejo rezultati (privzeto rezultati1.csv)
+    pot_csv    : CSV datoteka, kamor se zapisujejo rezultati (privzeto rezultati2.csv)
     """
     for n in range(n_od, n_do + 1, korak):
         G = mobiusova_lestev(n)
@@ -70,14 +69,15 @@ def testiraj_mobiusove_lestve(n_od, n_do, korak=1, pot_csv=CSV_POT2):
             G,
             druzina="mobiusova_lestev",
             parametri=f"n={n}",
-            metoda="ILP",
+            metoda="SAT",
             pot_csv=pot_csv
             )
 
         print(f"Möbiusova lestev n={n}, število vozlišč: {2*n}", flush=True)
 
-# opravljeno testiranje za Möbiusove lestve z vozlišči od 3 do 33
+# opravljeno testiranje za Möbiusove lestve z vozlišči od 3 do 1200
 # rezultati so shranjeni v "rezultati2.csv"
+# hitreje deluje metoda SAT
 
 
 ##########################################################################################################################
@@ -217,16 +217,15 @@ def testiraj_fulereni(n_od, n_do, korak=2, pot_csv=CSV_POT5):
         st_testiranih = 0
 
         for i, G in enumerate(G_generirani, start=1):
-            for metoda in ["ILP", "SAT"]:
                 zapis_csv(
                     G,
                     druzina="fuleren",
                     parametri=f"n={n},graf={i}",
-                    metoda=metoda,
+                    metoda="SAT",
                     pot_csv=pot_csv
                 )
 
-            st_testiranih += 1
+        st_testiranih += 1
 
         print(f"Fulereni n={n}: testiranih {st_testiranih} grafov", flush=True)
 
