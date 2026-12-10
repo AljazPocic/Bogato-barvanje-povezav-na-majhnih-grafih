@@ -6,3 +6,4 @@
 *.fls
 __pycache__/
 .DS_Store
+rezultati/rezultati_nal3.csv
