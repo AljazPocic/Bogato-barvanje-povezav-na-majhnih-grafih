@@ -7,12 +7,13 @@ Avtorji: Ana Barba, Larisa Klement in Aljaž Počič.
 
 V projektu obravnavamo problem bogatega barvanja povezav grafov (ang. *rich edge-coloring*). Zanima nas, koliko barv potrebujemo, da povezave grafa pobarvamo tako, da je barvanje pravilno in da je vsako neizolirano vozlišče krajišče vsaj ene bogate povezave.
 
-Bogati kromatični indeks grafa \(G\) je najmanjše število barv, s katerimi lahko izvedemo tako barvanje.
+Bogati kromatični indeks grafa *G* je najmanjše število barv, s katerimi lahko izvedemo tako barvanje.
 
 Osrednji cilj projekta je računalniško preveriti naslednjo domnevo Deng, Zhou in Zhu:
-> Vsak povezan subkubičen graf \(G\), ki ni izomorfen grafu \(H_0\), ima bogati kromatični indeks največ \(5\).
 
-Graf \(H_0\) dobimo iz polnega grafa \(K_4\) tako, da eno povezavo razdelimo z novim vozliščem. Zanj velja, da je njegov bogati kromatični indeks enak \(6\).
+> Vsak povezan subkubičen graf *G*, ki ni izomorfen grafu *H₀*, ima bogati kromatični indeks največ 5.
+
+Graf *H₀* dobimo iz polnega grafa *K₄* tako, da eno povezavo razdelimo z novim vozliščem. Zanj velja, da je njegov bogati kromatični indeks enak 6.
 
 ## Cilji projekta
 
