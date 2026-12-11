@@ -1,0 +1,223 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovene]{babel}
+\usepackage{lmodern}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{float}
+\usepackage{graphicx}
+
+\theoremstyle{definition}
+\newtheorem{definicija}{Definicija}
+\newtheorem{domneva}{Domneva}
+\newtheorem{opomba}{Opomba}
+
+\begin{document}
+
+
+\section{Testiranje domneve na družinah subkubičnih grafov}
+
+% uvodno
+V drugem delu naloge smo obravnavano domnevo~\ref{dom:glavna} preverjali na različnih družinah povezanih subkubičnih grafov. 
+Naš cilj je bil testirati čim več grafov posamezne družine in pri tem doseči čim večje število vozlišč. Za vsak graf smo izračunali 
+njegov bogati kromatični indeks ter preverili, ali je izomorfen grafu $H_0$. Iskali smo grafe, ki niso izomorfni $H_0$, 
+vendar je njihovo bogato barvanje večje od 5.
+
+Pri izbiri metode smo upoštevali časovno učinkovitost algoritmov ILP in SAT. Na podlagi primerjave njunega izvajanja smo pri večjih
+grafih praviloma uporabili hitrejšo metodo SAT. 
+
+V nadaljevanju bomo predstavili postopek testiranja in rezultate po posameznih družinah grafov.
+
+
+
+\subsection*{Postopek testiranja in shranjevanje rezultatov}
+
+Funkcije s katerimi generiramo grafe posameznih družin in izvajamo testiranja so v datotekah \texttt{subkubicni.py} in \texttt{naloga\_2.py},
+postopek preverjanja posameznega grafa pa je implementiran v datoteki \texttt{funkcije.py}.
+
+
+Za vsak graf smo preverili, ali je povezan in subkubičen. Pri tem smo uporabili funkcijo \texttt{preveri\_stopnjo},
+ki preveri stopnje vozlišč ter ugotovi, ali ima graf maksimalno stopnjo največ 3 in ali je kubičen. 
+Nato smo s funkcijo \texttt{je\_H0} preverili, ali je graf izomorfen grafu $H_0$, torej ali imata enako strukturo. Tako smo lahko v nadaljevanju
+prepoznali grafe, ki imajo bogato barvanje z več kot petimi barvami, a so izomorfni $H_0$ in tako del izjeme iz naše domneve~\ref{dom:glavna}.
+
+Nato smo za posamezen graf z izbrano metodo ILP ali SAT izračunali bogati kromatični indeks in izmerili čas izvajanja algoritma.
+To smo izvedli s funkcijo \texttt{izracunaj\_z\_metodo}. Poleg izračunanega indeksa smo za lažjo analizo zabeležili tudi podatek, 
+ali obstaja bogato barvanje z največ petimi barvami.
+
+Rezultate smo shranjevali v CSV datoteke. Funkcija \texttt{zapis\_csv} je za posamezen graf združila podatke o družini, številu vozlišč 
+in povezav, izomorfnosti s $H_0$, uporabljeni metodi, bogatem kromatičnem indeksu ter času izvajanja. 
+Končni zapis je funkcija \texttt{shrani\_v\_csv} dodala v ustrezno datoteko. Kadar smo isti graf preverili z obema metodama, 
+smo za vsako metodo shranili ločeno vrstico.
+
+Tako smo za vsako družino grafov dobili rezultate v svoji CSV datoteki, ki so nam 
+omogočili nadaljnjo analizo bogatih kromatičnih indeksov.
+
+V datoteki \texttt{subkubicni.py} so definirane funkcije za generiranje grafov posameznih družin, pri čemer smo si pomagali
+z implemetiranimi funkcijami SageMath knjižnice \texttt{sage.graphs}. Izjema so snarki, ki smo jih prenesli iz spletne strani
+House of Graphs~\cite{snarks} in jih shranili v mapi \texttt{podatki}.
+
+% skupine
+% V nadaljevanju so predstavljene posamezne družine grafov, obseg opravljenega testiranja in dobljeni rezultati.
+
+
+\subsection{Prizme}
+
+Prizme so družina kubičnih grafov, sestavljenih iz dveh ciklov z enakim številom vozlišč, katerih ustrezna vozlišča so med seboj povezana. Primer
+prizem je prikazan na sliki~\ref{fig:prizma}.
+Prizmo označimo s $C_n \square K_2$, pri čemer ima $2n$ vozlišč in $3n$ povezav. So vrsta posplošenega Petersonovega grafa, kjer je $K=1$. Tako jih lahko označimo tudi kot $P(n,1)$.
+\cite{prism}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{slike/prizme.png}
+  \caption{Prizme od $n=3$ do $n=8$}
+  \label{fig:prizma}
+\end{figure}
+
+
+Testirali smo prizme z dolžino cikla $n$ od 3 do 1750, kar pomeni, da smo obravnavali grafe z vozlišči med 6 in 3500.
+Po testiranju manjših prizem smo ugotovili, da je metoda SAT hitrejša, zato smo v nadaljevanju, pri večjih prizmah, uporabili samo to metodo.
+Testiranje prizem je bilo izvedeno na računalniku MacBook Air s čipom M1.
+
+Pri vseh testiranih prizmah smo dobili bogati kromatični indeks 5. Tako pri tej družini nismo našli grafa, ki bi predstavljal protiprimer obravnavani domnevi.
+
+
+
+
+
+\subsection{Möbiusove lestve}
+
+Möbiusove lestve so družina kubičnih grafov, ki jih lahko predstavimo kot cirkulante $C_{2n}(1,n)$. Sestavljene so iz cikla z $2n$ vozlišči, 
+pri čemer so nasprotna vozlišča med seboj dodatno povezana. Primer Möbiusove lestve je prikazan na 
+sliki \label{fig:mobius} Vsak graf ima $2n$ vozlišč in $3n$ povezav. \cite{mobius}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.2\textwidth]{slike/mobius.png}
+  \caption{Möbiusova lestva z $8$ vozlišči}
+  \label{fig:mobius}
+\end{figure}
+
+
+Testirali smo Möbiusove lestve z vrednostjo parametra $n$ od 3 do 1200, kar pomeni, da smo obravnavali grafe z vozlišči med 6 in 2400.
+Za testiranje smo uporabili metodo SAT, saj se je pri predhodnih primerjavah izkazala za hitrejšo od metode ILP.
+Testiranje Möbiusovih lestvev je bilo izvedeno na računalniku HP EliteBook.
+
+Pri vseh 1198 testiranih Möbiusovih lestvah smo dobili bogati kromatični indeks 5. Tudi pri tej družini nismo našli protiprimera.
+
+
+
+
+
+\subsection{Posplošeni Petersenovi grafi}
+
+Posplošene Petersenove grafe označimo s $P(n,k)$. Določata jih parametra $n$ in $k$, pri čemer velja $n \geq 3$ in $1 \leq k < n/2$. 
+Gre za družino kubičnih grafov, ki imajo $2n$ vozlišč in $3n$ povezav.\cite{petersen} 
+
+Primer posplošenega Petersenovega grafa $P(5,2)$ je prikazan na sliki~\ref{fig:petersen}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.2\textwidth]{slike/petersen2.png}
+  \caption{Petersenov graf z $10$ vozlišči}
+  \label{fig:petersen}
+\end{figure}
+
+Pri testiranju smo obravnavali grafe s parametrom $n$ od 5 do 300, pri čemer smo izpustili primere s $k=1$, saj ti ustrezajo prizmam. 
+Tako smo testirali grafe z vozlišči med 10 in 600. Ker so lahko grafi z različnimi vrednostmi parametra $k$ med seboj izomorfni, smo 
+izomorfne ponovitve izločili in vsak graf testirali le enkrat. Skupaj smo testirali 15 542 grafov,pri tem pa smo uporabili metodo SAT.
+Testiranje posplošenih Petersonovih grafov je bilo izvedeno na računalniku MacBook Air s čipom M1.
+
+Pri vseh testiranih posplošenih Petersenovih grafih smo dobili bogati kromatični indeks 5. Ponovno nismo našli protiprimera.
+
+
+\subsection{Ravninski kubični in subkubični grafi}
+
+Ravninski grafi so grafi, ki jih lahko narišemo v ravnini tako, da se njihove povezave med seboj ne sekajo. Pri kubičnih grafih 
+ima vsako vozlišče stopnjo natanko 3, pri subkubičnih pa ima vsako vozlišče stopnjo največ 3.
+
+Najprej smo testirali povezane ravninske kubične grafe s 4, 6, 8, 10, 12, 14, 16, 18 in 20 vozlišči. Za generiranje grafov smo 
+uporabili \texttt{geng}, nato pa izbrali samo ravninske grafe. Pri teh grafih smo uporabili obe metodi, ILP in SAT. 
+Ker se je SAT izkazal za hitrejšega, smo pri grafih z 22 vozlišči uporabili samo to metodo. Testiranje smo pri tej velikosti 
+ročno prekinili po 129 620 grafih. Skupaj smo tako testirali 139 418 različnih kubičnih grafov.
+
+Nato smo testiranje razširili še na povezane ravninske subkubične grafe z vozlišči med 4 in 12. Pri tej skupini smo 
+uporabili samo metodo SAT in testirali 25 557 grafov. Ker subkubični grafi vključujejo tudi kubične grafe, se nekateri
+grafi pojavijo v obeh skupinah. Testiranje ravninskih subkubičnih grafov je bilo izvedeno na računalniku Lenovo IdeaPad Slim.
+
+Pri vseh testiranih ravninskih kubičnih in subkubičnih grafih smo dobili bogati kromatični indeks, manjši ali enak 5, z izjemo enega grafa,
+katerega bogati kromatični indeks je bil 6. Ta graf je bil izomorfen grafu $H_0$, ki predstavlja izjemo v obravnavani domnevi. Tako tudi v 
+teh dveh skupinah nismo našli grafa, ki bi predstavljal protiprimer domnevi.
+
+\subsection{Fulereni}
+
+
+Fulereni so posebna družina kubičnih grafov, pri katerih imajo vsa vozlišča stopnjo 3. Njihovo število vozlišč je sodo, najmanjše 
+možno število vozlišč pa je 20. Fuleren z 22 vozlišči ne obstaja. \cite{fullerene}
+
+Testirali smo fulerene z vozlišči med 20 in 68 vozlišči, pri tem pa samo uporabili metodo SAT. Skupaj smo testirali 
+16 147 grafov, pri čemer smo testiranje fulerenov z 68 vozlišči ročno prekinili po 48 grafih. Testiranje fulerenov je bilo izvedeno na računalniku HP EliteBook.
+
+Pri vseh testiranih fulerenih smo dobili bogati kromatični indeks 5. Tako tudi pri tej družini nismo našli grafa, ki bi predstavljal
+protiprimer obravnavani domnevi.
+
+\subsection{Snarki}
+
+Snarki so posebna družina kubičnih grafov. Pri našem testiranju smo uporabili splošne snarke iz podatkovne zbirke House of Graphs, 
+pri katerih je obseg grafa vsaj 4; to pomeni da je dolžina najkrajšega cikla vsaj 4 oziroma graf nima trikotnikov. Petersonov graf na 
+sliki~\ref{fig:petersen} je primer snarka. \cite{snarks}
+
+Obravnavali smo snarke z 10, 18, 20, 22, 24, 26 in 28 vozlišči. Za njihovo testiranje smo uporabili metodo SAT, uporabljen pa je 
+bil računalnik Lenovo IdeaPad Slim. Skupaj smo testirali 14 356 snarkov.
+
+Pri vseh testiranih snarkih smo dobili bogati kromatični indeks 5 in tako ponovno nismo našli protiprimera obravnavani domnevi.
+
+
+
+\begin{thebibliography}{9}
+    \bibitem{snarks}
+    \textit{House of Graphs: Meta-directory of snarks},
+    \url{https://houseofgraphs.org/meta-directory/snarks}.
+    dostopano 26.~11.~2026.
+
+    \bibitem{prism}
+    \textit{Prism graph},
+    Wikipedia, The Free Encyclopedia,
+    \url{https://en.wikipedia.org/wiki/Prism_graph}.
+    dostopano 10.~12.~2026.
+
+
+    \bibitem{mobius}
+    \textit{Möbius ladder},
+    Wikipedia, The Free Encyclopedia,
+    \url{https://en.wikipedia.org/wiki/M%C3%B6bius_ladder},
+    dostopano 10.~12.~2026.
+
+    \bibitem{petersen}
+    \textit{Generalized Petersen graph},
+    Wikipedia, The Free Encyclopedia,
+    \url{https://en.wikipedia.org/wiki/Petersen_graph},
+    dostopano 10.~12.~2026.
+
+  
+    \bibitem{fullerene}
+    Wolfram MathWorld, \textit{Fullerene}, 
+    \url{https://mathworld.wolfram.com/Fullerene.html},
+    dostopano 10.~12.~2026.
+
+    \bibitem{snarks}
+    \textit{Snark (graph theory)},
+    Wikipedia, The Free Encyclopedia,
+    \url{https://en.wikipedia.org/wiki/Snark_(graph_theory)},
+    dostopano 10.~12.~2026.
+
+\end{thebibliography}
+
+\end{document}
