@@ -41,4 +41,12 @@ Projekt je razdeljen na tri naloge:
 - *podatki* vsebujejo vhodne podatke za snarke.
 - *tests* vsebuje teste za preverjanje pravilnosti implementiranih funkcij.
 
+# Uporabljena orodja
 
+Pri izdelavi projekta smo uporabili:
+- Python
+- SageMath
+- GLPK za reševanje ILP-problemov
+- PicoSAT za reševanje SAT-problemov
+- nauty (geng)
+- buckygen za generiranje fulerenov
