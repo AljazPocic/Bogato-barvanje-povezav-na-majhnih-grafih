@@ -24,3 +24,21 @@ Projekt je razdeljen na tri naloge:
 - <ins>Preverjanje na družinah grafov </ins>: domnevo smo preverili na različnih družinah subkubičnih grafov, med drugim na prizmah, Möbiusovih lestvah, posplošenih Petersenovih grafih, ravninskih grafih, fulerenih in snarkih.
 
 - <ins>Preverjanje vseh majhnih grafov </ins>: s programom geng smo generirali povezane subkubične grafe do reda 15 in za vsakega izračunali bogati kromatični indeks.
+
+# Struktura repozitorija
+- V mapi *docs* se nahajajo kratek opis in končno poročilo projektne naloge.
+- Mapa *rezultati* vsebuje vse pridobljene rezultate testiranja, shranjene v datotekah CSV, ter grafe in druge prikaze rezultatov.
+- Mapa *src* vsebuje glavne funkcije:
+  - rich.py – definicije in preverjanje pravilnosti bogatega barvanja povezav,
+  - ilp.py – implementacija metode celoštevilskega linearnega programiranja (ILP),
+  - sat.py – implementacija SAT-metode,
+  - funkcije.py – skupne pomožne funkcije za izvajanje algoritmov in shranjevanje rezultatov,
+  - subkubicni.py – funkcije za generiranje različnih družin subkubičnih grafov.
+- naloga_2.py – izvajanje testiranj na izbranih družinah subkubičnih grafov.
+- naloga_3.py – generiranje in testiranje vseh povezanih subkubičnih grafov majhnega reda.
+- primerjava_casov.py – merjenje in primerjava časov izvajanja metod ILP in SAT.
+- preveri_rezultate.py – preverjanje shranjenih rezultatov testiranj.
+- *podatki* vsebujejo vhodne podatke za snarke.
+- *tests* vsebuje teste za preverjanje pravilnosti implementiranih funkcij.
+
+
