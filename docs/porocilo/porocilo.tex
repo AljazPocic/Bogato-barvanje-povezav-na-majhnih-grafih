@@ -1,0 +1,466 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovene]{babel}
+\usepackage{lmodern}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\graphicspath{{slike/}{../../rezultati/}}
+
+% Okolja za definicije in domneve
+\theoremstyle{definition}
+\newtheorem{definicija}{Definicija}
+\newtheorem{domneva}{Domneva}
+\newtheorem{opomba}{Opomba}
+
+\begin{document}
+
+% ---------------- Naslovnica ----------------
+\begin{titlepage}
+  \centering
+  {\large UNIVERZA V LJUBLJANI\\[2pt]
+  FAKULTETA ZA MATEMATIKO IN FIZIKO\par}
+  \vspace{0.6cm}
+  Finančna matematika -- 1.~stopnja\par
+  \vspace{4.5cm}
+  {\large Ana Barba, Larisa Klement, Aljaž Počič\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries Bogato barvanje povezav\\[4pt] na majhnih grafih\par}
+  \vspace{1.5cm}
+  Projektna naloga pri Finančnem praktikumu\par
+  \vfill
+  Ljubljana, 11.~12.~2026\par
+\end{titlepage}
+
+\section{Uvod}
+
+\subsection{Bogato barvanje povezav}
+
+\begin{definicija}
+Naj bo $c$ pravilno barvanje povezav grafa $G$. Povezava $e \in E(G)$ je \textit{bogata}
+(rich), če so vse povezave, ki so sosednje povezavi $e$, paroma različnih barv.
+\end{definicija}
+
+\begin{definicija}
+Pravilno barvanje povezav grafa $G$ je \textit{bogato} (rich edge-coloring), če je vsako
+neizolirano vozlišče grafa $G$ krajišče vsaj ene bogate povezave.
+\textit{Bogati kromatični indeks} grafa $G$ je najmanjše število barv, s katerimi lahko
+bogato pobarvamo povezave grafa $G$:
+\[
+  \chi'_r(G) = \min \{ k \in \mathbb{N} \mid \text{obstaja bogato barvanje povezav $G$ s $k$ barvami} \}.
+\]
+\end{definicija} 
+
+V projektu smo si pogledali povezane \textit{subkubične} grafe. To so grafi z maksimalno
+stopnjo največ 3. Med njimi je $H_0$ edini znani subkubičen graf, katermu pet barv ne zadošča.
+$H_0$ dobimo iz polnega grafa $K_4$ tako, da eno povezavo razdelimo z novim vozliščem. Ta ima $\chi'_r(H_0) = 6$. Deng, Zhou in Zhu~\cite{deng} so postavili
+naslednjo domnevo.
+
+\begin{figure}[ht]
+  \centering
+  \begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=0.9\textwidth]{H0.pdf}\\
+    (a) $H_0$, 6 barv
+  \end{minipage}
+  \begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=0.9\textwidth]{petersen.pdf}\\
+    (b) Petersenov graf, 5 barv
+  \end{minipage}
+  \caption{Bogati barvanji povezav, ki ju je vrnil naš SAT program: (a) graf $H_0$ s
+  šestimi barvami, (b) Petersenov graf s petimi barvami, v skladu z
+  Domnevo~\ref{dom:glavna}. Številka ob povezavi je njena barva. Bogate povezave so
+  narisane debelo in polno, ostale tanko in črtkano.}
+  \label{fig:primera}
+\end{figure}
+
+\begin{domneva}[Deng, Zhou, Zhu]
+\label{dom:glavna}
+Za vsak povezan subkubičen graf $G$, ki ni $H_0$, velja
+\[
+  \chi'_r(G) \leq 5.
+\]
+\end{domneva}
+
+Znano je, da domneva drži, če $G$ nima dveh sosednjih vozlišč stopnje 3, ali če $G$ ne
+vsebuje $K_4$ kot minorja~\cite{deng}.
+
+\subsection{Naloge}
+
+Naše delo je bilo razdeljeno na tri naloge.
+
+\begin{enumerate}
+  \item \textbf{Program.} Napisali smo program, ki za graf $G$ in naravno število $k$
+  odloči, ali obstaja bogato barvanje povezav grafa $G$ z največ $k$ barvami. V tem
+  primeru barvanje tudi vrne. Problem smo rešili s celoštevilskim
+  linearnim programom (ILP) in s prevedbo na problem izpolnjivosti logičnih formul (SAT).
+  Metodi smo primerjali glede na čas izvajanja v odvisnosti od reda grafa.
+
+  \item \textbf{Družine grafov.} Domnevo~\ref{dom:glavna} smo preverili na različnih
+  družinah subkubičnih grafov:
+  \begin{itemize}
+    \item prizme $C_n \,\square\, K_2$,
+    \item Möbiusove lestve (cirkulanti $C_{2n}(1, n)$),
+    \item posplošeni Petersenovi grafi $P(n, k)$,
+    \item ravninski kubični grafi,
+    \item fulereni,
+    \item snarki (iz zbirke House of Graphs).
+  \end{itemize}
+
+  \item \textbf{Vsi majhni grafi.} Domnevo~\ref{dom:glavna} smo preverili na vseh
+  povezanih subkubičnih grafih majhnega reda, ki smo jih generirali s programom
+  \texttt{geng}. Za vsak red $n$ smo zabeležili največjo vrednost $\chi'_r(G)$, število
+  grafov, ki potrebujejo 5 barv, in seznam vseh grafov, ki potrebujejo 6 ali več barv.
+\end{enumerate}
+
+
+\clearpage
+\section{Program za bogato barvanje povezav}
+\label{sec:program}
+
+Problem \emph{ali ima $G$ bogato barvanje povezav s $k$ barvami} smo
+prevedli na celoštevilski linearni program (ILP) in na problem izpolnjivosti logičnih
+formul (SAT). Oba uporabljata binarne spremenljivke $x_{e,c}$ (povezava $e$ ima
+barvo $c$) in $r_e$ (zahtevamo, da je $e$ bogata) za $e \in E(G)$ in
+$c \in \{1, \dots, k\}$. Z $N(e)$ označimo množico povezav, sosednjih povezavi $e$.
+Pogoje prikazuje tabela~\ref{tab:model}.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}l>{$}l<{$}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    pogoj & \text{ILP} & SAT (klavzule) \\
+    \midrule
+    ena barva
+      & \sum_{c} x_{e,c} = 1
+      & $(x_{e,1} \lor \dots \lor x_{e,k})$; $(\lnot x_{e,c} \lor \lnot x_{e,d})$, $c < d$ \\
+    pravilnost
+      & \sum_{e \ni v} x_{e,c} \leq 1
+      & $(\lnot x_{e,c} \lor \lnot x_{f,c})$, $e \cap f \neq \emptyset$ \\
+    bogatost $e$
+      & \sum_{f \in N(e)} x_{f,c} \leq 1 + |N(e)|(1 - r_e)
+      & $(\lnot r_e \lor \lnot x_{f,c} \lor \lnot x_{g,c})$, $f \neq g \in N(e)$ \\
+    pokritost $v$
+      & \sum_{e \ni v} r_e \geq 1
+      & $\bigvee_{e \ni v} r_e$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Pogoji za bogato $k$-barvanje v obeh modelih (za vse $e$, $v$ in $c$).}
+  \label{tab:model}
+\end{table}
+
+ILP je povzet po~\cite{tools}. Pogoj bogatosti je v njem \emph{big-M} omejitev
+(pri $r_e = 1$ se vsaka barva med sosedi $e$ pojavi največ enkrat, pri $r_e = 0$ pa
+pogoj ne omejuje nič). Za SAT isti pogoj zapišemo kot klavzulo za vsak par sosedov
+$f, g$ in vsako barvo. Ker je pri subkubičnem grafu $|N(e)| \leq 4$, je klavzul
+linearno mnogo v $|E(G)|$. ILP rešujemo s solverjem GLPK, SAT pa s PicoSAT, oboje prek
+SageMath.
+
+Bogati kromatični indeks izračunamo tako, da začnemo pri spodnji meji
+$k_0 = \max\bigl(\Delta(G), \max_{v} \min_{u \in N(v)} (d(u) + d(v) - 1)\bigr)$ in
+povečujemo $k$, dokler solver ne najde barvanja. Meja velja, ker so bogata povezava $uv$ in
+njenih $d(u) + d(v) - 2$ sosedov paroma različnih barv, vsako vozlišče pa ima vsaj eno
+bogato povezavo. Za kubične grafe je $k_0 = 5$. Simetrije med barvami odpravimo tako,
+da povezavam pri vozlišču največje stopnje vnaprej določimo barve $1, 2, \dots$ Te so
+v vsakem pravilnem barvanju paroma različne, zato s tem ne izgubimo nobene rešitve.
+
+\paragraph{Preverjanje pravilnosti.} Vsako najdeno barvanje preverimo z neodvisno
+funkcijo \texttt{is\_rich\_coloring}, ki preveri definicijo neposredno. Testirali smo
+jo tudi na ročno sestavljenih napačnih barvanjih. Oba programa vrneta znane vrednosti
+$\chi'_r(K_4) = 5$, $\chi'_r(H_0) = 6$ in $\chi'_r = 5$ za Petersenov graf. Na
+\textbf{vseh 307} povezanih subkubičnih grafih z največ 8 vozlišči so ILP, SAT in
+neodvisna metoda grobe sile (brez spodnje meje in lomljenja simetrij) dali enak
+$\chi'_r(G)$. Več narisanih primerov bogatih barvanj, ki ju vrneta naša programa, je v zvezku \texttt{rocno\_preverjanje\_barvanja.ipynb}
+v našem repozitoriju~\cite{github}.
+
+\paragraph{Primerjava časa izvajanja.} Iz štirih družin grafov smo vzeli po osem grafov
+naraščajoče velikosti in na istem računalniku (Macbook Air M1) izračunali $\chi'_r(G)$ z obema metodama
+(slika~\ref{fig:casi}). ILP smo omejili na 60 sekund in ga po prvi prekoračitvi na
+večjih grafih iste družine nismo več poganjali.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.78\textwidth]{primerjava_casov.pdf}
+  \caption{Čas izračuna $\chi'_r(G)$ z ILP (GLPK) in SAT (PicoSAT) v odvisnosti od
+  števila vozlišč (logaritemska os $y$). Znak $\times$: ILP ni končal v 60 sekundah.}
+  \label{fig:casi}
+\end{figure}
+
+SAT je bil hitrejši na vseh grafih. Na majhnih grafih je razlika nekajkratna (pod
+$0{,}03$ s), na večjih pa ILP ni končal v 60 sekundah že pri 50 (posplošeni Petersenovi
+grafi), 100 (Möbiusove lestve) oziroma 200 vozliščih (prizme), medtem ko je SAT grafe s
+3400 vozlišči pobarval v približno 27 sekundah (verjetno zaradi šibke LP relaksacije
+big-M omejitev, česar nismo preverjali).
+
+\section{Testiranje domneve na družinah subkubičnih grafov}
+
+V drugem delu naloge smo obravnavano domnevo \ref{dom:glavna} preverjali na različnih družinah povezanih subkubičnih grafov. 
+Iskali smo grafe, ki niso izomorfni grafu $H_0$, vendar imajo bogati kromatični indeks večji od 5. 
+Cilj je bil testirati čim več grafov posamezne družine in pri tem doseči čim večje število vozlišč. 
+Pri izbiri algoritma smo primerjali čas izvajanja metod ILP in SAT; ker se je SAT pri večjih grafih praviloma izkazal za hitrejšega,
+smo ga uporabili pri večini obsežnejših testiranj.
+
+
+\subsection*{Postopek testiranja}
+
+Generiranje grafov in izvajanje testov sta implementirana v datotekah \textbf{subkubicni.py} in \textbf{naloga\_2.py},
+v datoteki \textbf{funkcije.py} pa je implementirano preverjanje posameznega grafa.
+Za vsak graf smo preverili povezanost in največjo stopnjo vozlišč ter preverili, ali je izomorfen grafu $H_0$.
+Tako smo lahko v nadaljevanju prepoznali grafe, ki imajo bogato barvanje z več kot petimi barvami, a so izomorfni $H_0$ in tako del izjeme
+iz domneve.
+Nato smo z izbrano metodo ILP ali SAT izračunali bogati kromatični indeks in izmerili čas izvajanja.
+Zabeležili smo tudi, ali graf dopušča bogato barvanje z največ petimi barvami.
+
+Rezultate smo shranjevali v CSV datoteke. Za vsak graf smo zapisali družino, število vozlišč in povezav, izomorfnost s $H_0$, 
+uporabljeno metodo, izračunani indeks in čas izvajanja. Če smo graf preverili z obema metodama, smo za vsako shranili svojo vrstico. 
+Pri generiranju smo v večini uporabili funkcije knjižnice SageMath(\textbf{sage.graphs}), družino snarkov pa smo pridobili iz podatkovne 
+zbirke House of Graphs \cite{snarks}.
+
+
+\subsection*{Rezultati po družinah grafov}
+
+\begin{enumerate}
+\item \textbf{Prizme}
+
+Prizme $C_n \square K_2$ so družina kubičnih grafov, sestavljenih iz dveh ciklov dolžine $n$, katerih ustrezna vozlišča so povezana.
+Vsaka prizma ima $2n$ vozlišč in $3n$ povezav. Prizme poseben primer posplošenih Petersenovih grafov $P(n,1)$. \cite{prism}
+
+Testirali smo prizme za $3\leq n\leq1750$, torej grafe z vozlišči med 6 in 3500. Po primerjavi manjših grafov smo za večje uporabili metodo SAT.
+Testiranje je bilo izvedeno na računalniku MacBook Air.
+V vseh primerih je bil bogati kromatični indeks enak 5.
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{slike/prizme.png}
+%   \caption{Prizme od $n=3$ do $n=8$}
+%   \label{fig:prizma}
+% \end{figure}
+
+
+
+\item \textbf{Möbiusove lestve}
+
+Möbiusove lestve z $2n$ vozlišči lahko opišemo kot cirkulantne grafe $C_{2n}(1,n)$; poleg povezav cikla so povezana tudi nasprotna vozlišča. 
+Vsaka lestev ima $2n$ vozlišč in $3n$ povezav \cite{mobius}. 
+
+Testirali smo vrednosti $3\leq n\leq1200$, kar pomeni grafe z vozlišči med 6 in 2400. Uporabili smo metodo SAT in računalnik HP EliteBook.
+Pri vseh 1198 grafih je bil bogat kromatični indeks enak 5.
+
+
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.2\textwidth]{slike/mobius.png}
+%   \caption{Möbiusova lestva z $8$ vozlišči}
+%   \label{fig:mobius}
+% \end{figure}
+
+
+\item \textbf{Posplošeni Petersenovi grafi}
+
+Posplošene Petersenove grafe $P(n,k)$ določata parametra $n$ in $k$, pri čemer velja $n\geq3$ in $1\leq k<n/2$. 
+Sestavljeni so iz zunanjega cikla z $n$ vozlišči in notranjih povezav, ki povezujejo vozlišča v razmiku $k$, pri čemer sta ustrezni 
+zunanji in notranji vozlišči tudi med seboj povezani. Imajo $2n$ vozlišč in $3n$ povezav. \cite{petersen}
+
+
+Obravnavali smo $5\leq n\leq300$ in izpustili $k=1$, saj ti primeri ustrezajo prizmam. Izomorfne ponovitve pri različnih vrednostih $k$ smo 
+odstranili, zato smo vsak graf testirali le enkrat. Testiranje smo opravili z metodo SAT na računalniku MacBook Air.
+Pri vseh 15\,542 testiranih grafih, z vozlišči med 10 in 600, je bil bogat kromatični indeks enak 5.
+
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.2\textwidth]{slike/petersen2.png}
+%   \caption{Petersenov graf z $10$ vozlišči}
+%   \label{fig:petersen}
+% \end{figure}
+
+\item \textbf{Ravninski kubični in subkubični grafi}
+
+
+Ravninski graf je graf, ki ga lahko narišemo v ravnini brez križanja povezav. V kubičnem grafu imajo vsa vozlišča stopnjo 3, število vozlišč
+je sodo, v subkubičnem pa je stopnja največ 3. \cite{planar}
+
+Najprej smo z orodjem \texttt{geng} generirali povezane kubične grafe ter izbrali ravninske. 
+Testirali smo 139\,418 kubičnih grafov, z vozlišči med 4 in 22. Na začetku smo uporabili obe metodi, kasneje pa smo se omejili na SAT.
+Nato smo testirali še 25\,557 povezanih ravninskih subkubičnih grafov z vozlišči med 4 in 12, prav tako z metodo SAT. 
+Ker ta skupina vključuje tudi kubične grafe, se skupini deloma prekrivata. Testiranje grafov je potekalo na računalniku Lenovo IdeaPad Slim. 
+Vsi dobljeni bogati kromatični indeksi so bili največ 5, razen pri enem grafu, kjer smo dobili indeks 6. Ta graf je izomorfen $H_0$, zato 
+ne predstavlja protiprimera domnevi.
+
+
+\item \textbf{Fulereni}
+
+Fulereni so posebna družina kubičnih ravninskih grafov, pri katerih imajo vse ploskve pet ali šest robov. 
+Njihovo število vozlišč je sodo, najmanjše možno število vozlišč pa je 20. Fuleren z 22 vozlišči ne obstaja. 
+\cite{fullerene}
+
+Z metodo SAT smo na računalniku HP EliteBook testirali 16\,147 fulerenov z vozlišči med 20 in 68. Pri vseh testiranih grafih je bil 
+bogat kromatični indeks enak 5.
+
+
+\item \textbf{Snarki}
+
+Snarki so posebna družina povezanih kubičnih grafov, ki jih ni mogoče obarvati s tremi barvami tako, da imata vsaki dve sosednji povezavi 
+različni barvi. 
+Pri testiranju smo uporabili splošne snarke iz podatkovne zbirke House of Graphs~\cite{snarks}, pri katerih je obseg grafa vsaj 4, kar pomeni,
+da je dolžina najkrajšega cikla vsaj 4 oziroma da graf nima trikotnikov. \cite{snarks2}
+
+
+
+Na računalniku Lenovo IdeaPad Slim smo z metodo SAT testirali 14\,356 snarkov z 10, 18, 20, 22, 24, 26 in 28 vozlišči. 
+Pri vseh je bil bogat kromatični indeks enak 5.
+\end{enumerate}
+
+\subsection*{Ugotovitev}
+
+V testiranih družinah smo našli le en graf z bogatim kromatičnim indeksom, večjim od 5. Ta graf je bil izomorfen $H_0$, ki je v obravnavani
+domnevi predvidena izjema. Tako med pregledanimi družinami subkubičnih grafov nismo našli nobenega protiprimera.
+
+\subsection{Preverjanje domneve na vseh povezanih subkubičnih grafih}
+
+V tretji nalogi smo Domnevo~\ref{dom:glavna} preverili na vseh povezanih
+subkubičnih grafih do reda 15. Za generiranje grafov smo uporabili program
+\texttt{geng} iz zbirke orodij nauty. Z ukazom \texttt{geng} in možnostma
+\texttt{-c} ter \texttt{-D3} smo generirali povezane grafe s stopnjo vozlišč
+največ 3. Program generira po enega predstavnika vsakega razreda
+izomorfnosti, zato smo se izognili večkratnemu obravnavanju grafov, ki se
+razlikujejo le po poimenovanju vozlišč.
+
+Za vsak generirani graf $G$ smo s SAT-metodo izračunali njegov bogati
+kromatični indeks $\chi'_r(G)$. Rezultate posameznih grafov smo shranili v
+datoteko, za vsak red $n$ pa smo določili:
+\begin{itemize}
+    \item število generiranih povezanih subkubičnih grafov,
+    \item največjo vrednost bogatega kromatičnega indeksa,
+    \item število grafov z bogatim kromatičnim indeksom 5,
+    \item število grafov z bogatim kromatičnim indeksom vsaj 6.
+\end{itemize}
+Posebej smo shranili tudi zapise vseh grafov, za katere je bil izračunani
+bogati kromatični indeks vsaj 6. Pri vseh obdelanih grafih je bil izračun uspešen, saj nismo
+zabeležili nobene napake.
+
+% \begin{table}[ht]
+% \centering
+% \small
+% \renewcommand{\arraystretch}{1.15}
+% \begin{tabular}{r r r r r}
+% \toprule
+% Red $n$ & Število grafov & Največji $\chi'_r(G)$ &
+% $\chi'_r(G)=5$ & $\chi'_r(G)\geq 6$ \\
+% \midrule
+% 1  & 1       & 0 & 0       & 0 \\
+% 2  & 1       & 1 & 0       & 0 \\
+% 3  & 2       & 3 & 0       & 0 \\
+% 4  & 6       & 5 & 1       & 0 \\
+% 5  & 10      & 6 & 3       & 1 \\
+% 6  & 29      & 5 & 7       & 0 \\
+% 7  & 64      & 5 & 17      & 0 \\
+% 8  & 194     & 5 & 86      & 0 \\
+% 9  & 531     & 5 & 253     & 0 \\
+% 10 & 1\,733  & 5 & 986     & 0 \\
+% 11 & 5\,524  & 5 & 3\,548  & 0 \\
+% 12 & 19\,430 & 5 & 13\,696 & 0 \\
+% 13 & 69\,322 & 5 & 52\,619 & 0 \\
+% 14 & 262\,044 & 5 & 212\,025 & 0 \\
+% 15 & 1\,016\,740 & 5 & 862\,498 & 0 \\
+% \bottomrule
+% \end{tabular}
+% \caption{Rezultati preverjanja domneve na povezanih subkubičnih grafih
+% po posameznih redih.}
+% \label{tab:vsi-grafi}
+% \end{table}
+
+Skupno smo obravnavali 1\,375\,631 grafov reda od 1 do 15. Iz
+rezultatov v datoteki \textit{povzetek\_subkubicni.py} je razvidno, da je bil edini graf z bogatim
+kromatičnim indeksom večjim od 5 najden pri redu 5. Njegov bogati
+kromatični indeks je enak 6, graf pa je izomorfen grafu $H_0$ iz
+Domneve~\ref{dom:glavna}.
+
+
+
+S tem smo potrdili, da je $H_0$ edina izjema od obravnavane domneve med
+vsemi pregledanimi grafi.
+
+Pri vseh povezanih subkubičnih grafih reda od 6 do 15 je bila največja
+izračunana vrednost bogatega kromatičnega indeksa enaka 5. Število grafov,
+ki potrebujejo 5 barv, z redom hitro narašča. Pri grafih reda 15 jih je
+bilo takih 862\,498 od skupno 1\,016\,740.
+
+Rezultati so tako skladni z Domnevo~\ref{dom:glavna}: med vsemi
+preverjenimi povezanimi subkubičnimi grafi je edini graf, ki potrebuje
+šest barv, graf $H_0$. Seveda gre za računalniško preverjanje do reda 15,
+zato rezultati sami po sebi ne predstavljajo dokaza domneve za grafe
+poljubnega reda.
+
+
+
+\begin{thebibliography}{9}
+  \bibitem{deng}
+  K.~Deng, X.~Zhou, Y.~Zhu,
+  \textit{Rich edge-colorings of subcubic graphs},
+  Discrete Mathematics \textbf{350} (2027) 115438,
+  \url{https://doi.org/10.1016/j.disc.2026.115438}.
+
+  \bibitem{tools}
+  \textit{Finančni praktikum 2026/27: Computational tools},
+  gradivo pri predmetu Finančni praktikum, FMF, Univerza v Ljubljani.
+
+  \bibitem{snarks}
+  \textit{House of Graphs: Meta-directory of snarks},
+  \url{https://houseofgraphs.org/meta-directory/snarks}.
+  dostopano 26.~11.~2026.  
+
+  \bibitem{prism}
+  \textit{Prism graph},
+  Wikipedia, The Free Encyclopedia,
+  \url{https://en.wikipedia.org/wiki/Prism_graph}.
+  dostopano 11.~12.~2026.  
+
+  \bibitem{mobius}
+  \textit{Möbius ladder},
+  Wikipedia, The Free Encyclopedia,
+  \url{https://en.wikipedia.org/wiki/M%C3%B6bius_ladder},
+  dostopano 11.~12.~2026.  
+
+  \bibitem{petersen}
+  \textit{Generalized Petersen graph},
+  Wikipedia, The Free Encyclopedia,
+  \url{https://en.wikipedia.org/wiki/Petersen_graph},
+  dostopano 11.~12.~2026.  
+
+  \bibitem{planar}
+  \textit{Planar graph},
+  Wikipedia, The Free Encyclopedia,
+  \url{https://en.wikipedia.org/wiki/Planar_graph},
+  dostopano 11.~12.~2026.  
+  
+  \bibitem{fullerene}
+  Wolfram MathWorld, \textit{Fullerene}, 
+  \url{https://mathworld.wolfram.com/Fullerene.html},
+  dostopano 10.~12.~2026.  
+  \bibitem{snarks2}
+  \textit{Snark (graph theory)},
+  Wikipedia, The Free Encyclopedia,
+  \url{https://en.wikipedia.org/wiki/Snark_(graph_theory)},
+  dostopano 11.~12.~2026.
+
+  \bibitem{github}
+  A.~Barba, L.~Klement, A.~Počič,
+  \textit{Bogato barvanje povezav na majhnih grafih}, repozitorij GitHub,
+  \url{https://github.com/AljazPocic/Bogato-barvanje-povezav-na-majhnih-grafih}.
+\end{thebibliography}
+
+\end{document}
