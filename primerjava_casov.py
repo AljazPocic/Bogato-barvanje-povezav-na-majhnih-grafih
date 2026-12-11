@@ -92,6 +92,7 @@ def narisi():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
 
     with open(CSV_POT, encoding="utf-8") as f:
         vrstice = list(csv.DictReader(f, delimiter=";"))
@@ -116,6 +117,7 @@ def narisi():
                     ax.plot(int(r["st_vozlisc"]), LIMIT, "x", ms=10, mew=2, color=BARVA[metoda],
                             label=f"ILP > {LIMIT} s")
         ax.set(yscale="log", title=NASLOV[druzina], xlabel="število vozlišč", ylabel="čas [s]")
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))   # število vozlišč je celo število
         ax.grid(alpha=.3, lw=.5)
         ax.spines[["top", "right"]].set_visible(False)
         ax.legend(fontsize=8, frameon=False)

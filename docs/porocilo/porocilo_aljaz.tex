@@ -10,3 +10,217 @@
 \usepackage{amsfonts}
 \usepackage{amsmath}
 
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\graphicspath{{slike/}{../../rezultati/}}
+
+% Okolja za definicije in domneve
+\theoremstyle{definition}
+\newtheorem{definicija}{Definicija}
+\newtheorem{domneva}{Domneva}
+\newtheorem{opomba}{Opomba}
+
+\begin{document}
+
+% ---------------- Naslovnica ----------------
+\begin{titlepage}
+  \centering
+  {\large UNIVERZA V LJUBLJANI\\[2pt]
+  FAKULTETA ZA MATEMATIKO IN FIZIKO\par}
+  \vspace{0.6cm}
+  Finančna matematika -- 1.~stopnja\par
+  \vspace{4.5cm}
+  {\large Ana Barba, Larisa Klement, Aljaž Počič\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries Bogato barvanje povezav\\[4pt] na majhnih grafih\par}
+  \vspace{1.5cm}
+  Projektna naloga pri Finančnem praktikumu\par
+  \vfill
+  Ljubljana, 11.~12.~2026\par
+\end{titlepage}
+
+\section{Uvod}
+
+\subsection{Bogato barvanje povezav}
+
+\begin{definicija}
+Naj bo $c$ pravilno barvanje povezav grafa $G$. Povezava $e \in E(G)$ je \textit{bogata}
+(rich), če so vse povezave, ki so sosednje povezavi $e$, paroma različnih barv.
+\end{definicija}
+
+\begin{definicija}
+Pravilno barvanje povezav grafa $G$ je \textit{bogato} (rich edge-coloring), če je vsako
+neizolirano vozlišče grafa $G$ krajišče vsaj ene bogate povezave.
+\textit{Bogati kromatični indeks} grafa $G$ je najmanjše število barv, s katerimi lahko
+bogato pobarvamo povezave grafa $G$:
+\[
+  \chi'_r(G) = \min \{ k \in \mathbb{N} \mid \text{obstaja bogato barvanje povezav $G$ s $k$ barvami} \}.
+\]
+\end{definicija}
+
+V projektu smo obravnavali povezane \textit{subkubične} grafe. To so grafi z maksimalno
+stopnjo največ 3. Pet barv ne zadošča za vse subkubične grafe: graf $H_0$, ki ga dobimo
+iz polnega grafa $K_4$ tako, da eno povezavo razdelimo z novim vozliščem
+(5 vozlišč, 7 povezav), ima $\chi'_r(H_0) = 6$. Eno od njegovih bogatih
+6-barvanj prikazuje slika~\ref{fig:primera}~(a). Deng, Zhou in Zhu~\cite{deng} so postavili
+naslednjo domnevo.
+
+\begin{figure}[ht]
+  \centering
+  \begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=0.9\textwidth]{H0.pdf}\\
+    (a) $H_0$, 6 barv
+  \end{minipage}
+  \begin{minipage}{0.4\textwidth}
+    \centering
+    \includegraphics[width=0.9\textwidth]{petersen.pdf}\\
+    (b) Petersenov graf, 5 barv
+  \end{minipage}
+  \caption{Bogati barvanji povezav, ki ju je vrnil naš SAT program: (a) graf $H_0$ s
+  šestimi barvami, (b) Petersenov graf s petimi barvami, v skladu z
+  Domnevo~\ref{dom:glavna}. Številka ob povezavi je njena barva. Bogate povezave so
+  narisane debelo in polno, ostale tanko in črtkano.}
+  \label{fig:primera}
+\end{figure}
+
+\begin{domneva}[Deng, Zhou, Zhu]
+\label{dom:glavna}
+Za vsak povezan subkubičen graf $G$, ki ni $H_0$, velja
+\[
+  \chi'_r(G) \leq 5.
+\]
+\end{domneva}
+
+Znano je, da domneva drži, če $G$ nima dveh sosednjih vozlišč stopnje 3, ali če $G$ ne
+vsebuje $K_4$ kot minorja~\cite{deng}.
+
+\subsection{Naloge}
+
+Naše delo je bilo razdeljeno na tri naloge.
+
+\begin{enumerate}
+  \item \textbf{Program.} Napisali smo program, ki za dani graf $G$ in naravno število $k$
+  odloči, ali obstaja bogato barvanje povezav grafa $G$ z največ $k$ barvami, in v tem
+  primeru barvanje tudi vrne. Problem smo rešili na dva načina: s celoštevilskim
+  linearnim programom (ILP) in s prevedbo na problem izpolnjivosti logičnih formul (SAT).
+  Obe metodi smo primerjali glede na čas izvajanja v odvisnosti od reda grafa.
+
+  \item \textbf{Družine grafov.} Domnevo~\ref{dom:glavna} smo preverili na različnih
+  družinah subkubičnih grafov, in sicer na čim večjih grafih:
+  \begin{itemize}
+    \item prizme $C_n \,\square\, K_2$,
+    \item Möbiusove lestve (cirkulanti $C_{2n}(1, n)$),
+    \item posplošeni Petersenovi grafi $P(n, k)$,
+    \item ravninski kubični grafi,
+    \item fulereni,
+    \item snarki (iz zbirke House of Graphs).
+  \end{itemize}
+
+  \item \textbf{Vsi majhni grafi.} Domnevo~\ref{dom:glavna} smo preverili na vseh
+  povezanih subkubičnih grafih majhnega reda, ki smo jih generirali s programom
+  \texttt{geng}. Za vsak red $n$ smo zabeležili največjo vrednost $\chi'_r(G)$, število
+  grafov, ki potrebujejo 5 barv, in seznam vseh grafov, ki potrebujejo 6 ali več barv.
+\end{enumerate}
+
+
+\clearpage
+\section{Program za bogato barvanje povezav}
+\label{sec:program}
+
+Odločitveni problem \emph{ali ima $G$ bogato barvanje povezav s $k$ barvami} smo
+prevedli na celoštevilski linearni program (ILP) in na problem izpolnjivosti logičnih
+formul (SAT). Obe prevedbi uporabljata binarne spremenljivke $x_{e,c}$ (povezava $e$ ima
+barvo $c$) in $r_e$ (zahtevamo, da je $e$ bogata) za $e \in E(G)$ in
+$c \in \{1, \dots, k\}$. Z $N(e)$ označimo množico povezav, sosednjih povezavi $e$.
+Pogoje prikazuje tabela~\ref{tab:model}.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}l>{$}l<{$}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    pogoj & \text{ILP} & SAT (klavzule) \\
+    \midrule
+    ena barva
+      & \sum_{c} x_{e,c} = 1
+      & $(x_{e,1} \lor \dots \lor x_{e,k})$; $(\lnot x_{e,c} \lor \lnot x_{e,d})$, $c < d$ \\
+    pravilnost
+      & \sum_{e \ni v} x_{e,c} \leq 1
+      & $(\lnot x_{e,c} \lor \lnot x_{f,c})$, $e \cap f \neq \emptyset$ \\
+    bogatost $e$
+      & \sum_{f \in N(e)} x_{f,c} \leq 1 + |N(e)|(1 - r_e)
+      & $(\lnot r_e \lor \lnot x_{f,c} \lor \lnot x_{g,c})$, $f \neq g \in N(e)$ \\
+    pokritost $v$
+      & \sum_{e \ni v} r_e \geq 1
+      & $\bigvee_{e \ni v} r_e$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Pogoji za bogato $k$-barvanje v obeh modelih (za vse $e$, $v$ in $c$).}
+  \label{tab:model}
+\end{table}
+
+ILP model je povzet po~\cite{tools}. Pogoj bogatosti je v njem \emph{big-M} omejitev:
+pri $r_e = 1$ se vsaka barva med sosedi $e$ pojavi največ enkrat, pri $r_e = 0$ pa
+pogoj ne omejuje ničesar. Pri SAT isti pogoj zapišemo kot klavzulo za vsak par sosedov
+$f, g$ in vsako barvo; ker je pri subkubičnem grafu $|N(e)| \leq 4$, je klavzul
+linearno mnogo v $|E(G)|$. ILP rešujemo s solverjem GLPK, SAT pa s PicoSAT, oboje prek
+SageMath.
+
+Bogati kromatični indeks izračunamo tako, da začnemo pri spodnji meji
+$k_0 = \max\bigl(\Delta(G), \max_{v} \min_{u \in N(v)} (d(u) + d(v) - 1)\bigr)$ in $k$
+povečujemo, dokler solver ne najde barvanja. Meja velja, ker so bogata povezava $uv$ in
+njenih $d(u) + d(v) - 2$ sosedov paroma različnih barv, vsako vozlišče pa ima vsaj eno
+bogato povezavo. Za kubične grafe je $k_0 = 5$. Simetrije med barvami odpravimo tako,
+da povezavam pri vozlišču največje stopnje vnaprej določimo barve $1, 2, \dots$; ker so
+te v vsakem pravilnem barvanju paroma različne, s tem ne izgubimo nobene rešitve.
+
+\paragraph{Preverjanje pravilnosti.} Vsako najdeno barvanje preverimo z neodvisno
+funkcijo \texttt{is\_rich\_coloring}, ki preveri definicijo neposredno; preizkusili smo
+jo tudi na ročno sestavljenih napačnih barvanjih. Oba programa vrneta znane vrednosti
+$\chi'_r(K_4) = 5$, $\chi'_r(H_0) = 6$ in $\chi'_r = 5$ za Petersenov graf. Na
+\textbf{vseh 307} povezanih subkubičnih grafih z največ 8 vozlišči so ILP, SAT in
+neodvisna metoda grobe sile (brez spodnje meje in lomljenja simetrij) dali enak
+$\chi'_r(G)$.
+
+\paragraph{Primerjava časa izvajanja.} Iz štirih družin grafov smo vzeli po osem grafov
+naraščajoče velikosti in na istem računalniku (Macbook Air M1) izračunali $\chi'_r(G)$ z obema metodama
+(slika~\ref{fig:casi}). ILP smo omejili na 60 sekund in ga po prvi prekoračitvi na
+večjih grafih iste družine nismo več poganjali.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.78\textwidth]{primerjava_casov.pdf}
+  \caption{Čas izračuna $\chi'_r(G)$ z ILP (GLPK) in SAT (PicoSAT) v odvisnosti od
+  števila vozlišč (logaritemska os $y$). Znak $\times$: ILP ni končal v 60 sekundah.}
+  \label{fig:casi}
+\end{figure}
+
+SAT je bil hitrejši na vseh grafih. Na majhnih grafih je razlika nekajkratna (pod
+$0{,}03$ s), na večjih pa ILP ni končal v 60 sekundah že pri 50 (posplošeni Petersenovi
+grafi), 100 (Möbiusove lestve) oziroma 200 vozliščih (prizme), medtem ko je SAT grafe s
+3400 vozlišči pobarval v približno 27 sekundah (verjetno zaradi šibke LP relaksacije
+big-M omejitev, česar nismo preverjali).
+
+Primerjavo je treba brati z dvema pridržkoma. Pri SAT je samo reševanje trajalo le
+$0{,}05$--$0{,}08$ s (prizme s 1000--3000 vozlišči), več kot 97\,\% časa pa je porabila
+gradnja klavzul v Pythonu, ki je v naši implementaciji kvadratna v $|E(G)|$; krivulja SAT
+torej meri predvsem gradnjo modela. Poleg tega imajo vsi merjeni grafi $\chi'_r = 5 =
+k_0$, zato smo merili le primere, ko barvanje obstaja.
+
+\begin{thebibliography}{9}
+  \bibitem{deng}
+  K.~Deng, X.~Zhou, Y.~Zhu,
+  \textit{Rich edge-colorings of subcubic graphs},
+  Discrete Mathematics \textbf{350} (2027) 115438,
+  \url{https://doi.org/10.1016/j.disc.2026.115438}.
+
+  \bibitem{tools}
+  \textit{Finančni praktikum 2026/27: Computational tools},
+  gradivo pri predmetu Finančni praktikum, FMF, Univerza v Ljubljani.
+\end{thebibliography}
+
+\end{document}
