@@ -20,7 +20,7 @@ Graf $H_0$ dobimo iz polnega grafa $K_4$ tako, da eno povezavo razdelimo z novim
 Projekt je razdeljen na tri naloge:
 - **Implementacija algoritmov:** Problem bogatega barvanja povezav smo rešili z dvema pristopoma: ILP in SAT. Primerjali smo tudi njuno časovno zahtevnost.
 - **Preverjanje na družinah grafov:** Domnevo smo preverili na različnih družinah subkubičnih grafov; na prizmah, Möbiusovih lestvah, posplošenih Petersenovih grafih, ravninskih grafih, fulerenih in snarkih.
-- **Preverjanje vseh majhnih grafov:** S programom `geng` smo generirali povezane subkubične grafe do reda \(15\) in za vsakega izračunali bogati kromatični indeks.
+- **Preverjanje vseh majhnih grafov:** S programom `geng` smo generirali povezane subkubične grafe do reda $15$ in za vsakega izračunali bogati kromatični indeks.
 
 ## Struktura repozitorija
 
