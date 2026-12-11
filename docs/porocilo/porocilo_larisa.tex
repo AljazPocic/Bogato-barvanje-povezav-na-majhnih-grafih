@@ -57,39 +57,39 @@ Posebej smo shranili tudi zapise vseh grafov, za katere je bil izračunani
 bogati kromatični indeks vsaj 6. Pri vseh obdelanih grafih je bil izračun uspešen, saj nismo
 zabeležili nobene napake.
 
-\begin{table}[ht]
-\centering
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{r r r r r}
-\toprule
-Red $n$ & Število grafov & Največji $\chi'_r(G)$ &
-$\chi'_r(G)=5$ & $\chi'_r(G)\geq 6$ \\
-\midrule
-1  & 1       & 0 & 0       & 0 \\
-2  & 1       & 1 & 0       & 0 \\
-3  & 2       & 3 & 0       & 0 \\
-4  & 6       & 5 & 1       & 0 \\
-5  & 10      & 6 & 3       & 1 \\
-6  & 29      & 5 & 7       & 0 \\
-7  & 64      & 5 & 17      & 0 \\
-8  & 194     & 5 & 86      & 0 \\
-9  & 531     & 5 & 253     & 0 \\
-10 & 1\,733  & 5 & 986     & 0 \\
-11 & 5\,524  & 5 & 3\,548  & 0 \\
-12 & 19\,430 & 5 & 13\,696 & 0 \\
-13 & 69\,322 & 5 & 52\,619 & 0 \\
-14 & 262\,044 & 5 & 212\,025 & 0 \\
-15 & 1\,016\,740 & 5 & 862\,498 & 0 \\
-\bottomrule
-\end{tabular}
-\caption{Rezultati preverjanja domneve na povezanih subkubičnih grafih
-po posameznih redih.}
-\label{tab:vsi-grafi}
-\end{table}
+% \begin{table}[ht]
+% \centering
+% \small
+% \renewcommand{\arraystretch}{1.15}
+% \begin{tabular}{r r r r r}
+% \toprule
+% Red $n$ & Število grafov & Največji $\chi'_r(G)$ &
+% $\chi'_r(G)=5$ & $\chi'_r(G)\geq 6$ \\
+% \midrule
+% 1  & 1       & 0 & 0       & 0 \\
+% 2  & 1       & 1 & 0       & 0 \\
+% 3  & 2       & 3 & 0       & 0 \\
+% 4  & 6       & 5 & 1       & 0 \\
+% 5  & 10      & 6 & 3       & 1 \\
+% 6  & 29      & 5 & 7       & 0 \\
+% 7  & 64      & 5 & 17      & 0 \\
+% 8  & 194     & 5 & 86      & 0 \\
+% 9  & 531     & 5 & 253     & 0 \\
+% 10 & 1\,733  & 5 & 986     & 0 \\
+% 11 & 5\,524  & 5 & 3\,548  & 0 \\
+% 12 & 19\,430 & 5 & 13\,696 & 0 \\
+% 13 & 69\,322 & 5 & 52\,619 & 0 \\
+% 14 & 262\,044 & 5 & 212\,025 & 0 \\
+% 15 & 1\,016\,740 & 5 & 862\,498 & 0 \\
+% \bottomrule
+% \end{tabular}
+% \caption{Rezultati preverjanja domneve na povezanih subkubičnih grafih
+% po posameznih redih.}
+% \label{tab:vsi-grafi}
+% \end{table}
 
-Skupno smo obravnavali 1\,375\,631 grafov redov od 1 do 15. Iz
-tabele~\ref{tab:vsi-grafi} je razvidno, da je bil edini graf z bogatim
+Skupno smo obravnavali 1\,375\,631 grafov reda od 1 do 15. Iz
+rezultatov v datoteki \textit{povzetek\_subkubicni.py} je razvidno, da je bil edini graf z bogatim
 kromatičnim indeksom večjim od 5 najden pri redu 5. Njegov bogati
 kromatični indeks je enak 6, graf pa je izomorfen grafu $H_0$ iz
 Domneve~\ref{dom:glavna}.
