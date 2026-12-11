@@ -32,13 +32,16 @@ def testiraj_vse_subkubicne(n_od, n_do):
         "st_napak"
     ]
 
+    # Sem shranimo samo grafe, ki potrebujejo vsaj 6 barv
     glava_izjeme = [
         "n",
-        "graph6",
+        "graph6",  # zapis grafa v formatu graph6, recimo D]w označuje H_0
         "je_H0",
         "kr_indeks"
     ]
 
+
+    # Preveri ali datoteki že obstajata
     for pot, glava in [
         (CSV_POT7_POVZETEK, glava_povzetek),
         (CSV_POT7_IZJEME, glava_izjeme)
@@ -63,7 +66,7 @@ def testiraj_vse_subkubicne(n_od, n_do):
         for i, G in enumerate(generator, start=1):
 
             st_grafov += 1
-            g6 = G.graph6_string()
+            g6 = G.graph6_string() #ustvarimo zapis grafa G z graph6
 
             # Preverimo graf z obstoječo SAT implementacijo.
             rezultat = zapis_csv(
@@ -88,7 +91,7 @@ def testiraj_vse_subkubicne(n_od, n_do):
             if k == 5:
                 st_kr5 += 1
 
-            # Zabeležimo vse grafe, ki potrebujejo vsaj 6 barv.
+            # Zabeležimo vse grafe, ki potrebujejo vsaj 6 barv (shranimo izjeme).
             if k >= 6:
                 st_kr6 += 1
 
@@ -111,7 +114,7 @@ def testiraj_vse_subkubicne(n_od, n_do):
                     flush=True
                 )
 
-        # Shranimo povzetek za trenutni red.
+        # Shranimo povzetek za trenutni red n.
         with CSV_POT7_POVZETEK.open(
             "a", newline="", encoding="utf-8"
         ) as f:

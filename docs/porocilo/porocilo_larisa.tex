@@ -1,0 +1,113 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[slovene]{babel}
+\usepackage{lmodern}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\graphicspath{{slike/}{../../rezultati/}}
+
+% Okolja za definicije in domneve
+\theoremstyle{definition}
+\newtheorem{definicija}{Definicija}
+\newtheorem{domneva}{Domneva}
+\newtheorem{opomba}{Opomba}
+
+\begin{document}
+
+
+
+\begin{domneva}[Deng, Zhou, Zhu]
+\label{dom:glavna}
+Za vsak povezan subkubičen graf $G$, ki ni $H_0$, velja
+\[
+  \chi'_r(G) \leq 5.
+\]
+\end{domneva}
+
+\subsection{Preverjanje domneve na vseh povezanih subkubičnih grafih}
+
+V tretji nalogi smo Domnevo~\ref{dom:glavna} preverili na vseh povezanih
+subkubičnih grafih do reda 15. Za generiranje grafov smo uporabili program
+\texttt{geng} iz zbirke orodij nauty. Z ukazom \texttt{geng} in možnostma
+\texttt{-c} ter \texttt{-D3} smo generirali povezane grafe s stopnjo vozlišč
+največ 3. Program generira po enega predstavnika vsakega razreda
+izomorfnosti, zato smo se izognili večkratnemu obravnavanju grafov, ki se
+razlikujejo le po poimenovanju vozlišč.
+
+Za vsak generirani graf $G$ smo s SAT-metodo izračunali njegov bogati
+kromatični indeks $\chi'_r(G)$. Rezultate posameznih grafov smo shranili v
+datoteko, za vsak red $n$ pa smo določili:
+\begin{itemize}
+    \item število generiranih povezanih subkubičnih grafov,
+    \item največjo vrednost bogatega kromatičnega indeksa,
+    \item število grafov z bogatim kromatičnim indeksom 5,
+    \item število grafov z bogatim kromatičnim indeksom vsaj 6.
+\end{itemize}
+Posebej smo shranili tudi zapise vseh grafov, za katere je bil izračunani
+bogati kromatični indeks vsaj 6. Pri vseh obdelanih grafih je bil izračun uspešen, saj nismo
+zabeležili nobene napake.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{r r r r r}
+\toprule
+Red $n$ & Število grafov & Največji $\chi'_r(G)$ &
+$\chi'_r(G)=5$ & $\chi'_r(G)\geq 6$ \\
+\midrule
+1  & 1       & 0 & 0       & 0 \\
+2  & 1       & 1 & 0       & 0 \\
+3  & 2       & 3 & 0       & 0 \\
+4  & 6       & 5 & 1       & 0 \\
+5  & 10      & 6 & 3       & 1 \\
+6  & 29      & 5 & 7       & 0 \\
+7  & 64      & 5 & 17      & 0 \\
+8  & 194     & 5 & 86      & 0 \\
+9  & 531     & 5 & 253     & 0 \\
+10 & 1\,733  & 5 & 986     & 0 \\
+11 & 5\,524  & 5 & 3\,548  & 0 \\
+12 & 19\,430 & 5 & 13\,696 & 0 \\
+13 & 69\,322 & 5 & 52\,619 & 0 \\
+14 & 262\,044 & 5 & 212\,025 & 0 \\
+15 & 1\,016\,740 & 5 & 862\,498 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Rezultati preverjanja domneve na povezanih subkubičnih grafih
+po posameznih redih.}
+\label{tab:vsi-grafi}
+\end{table}
+
+Skupno smo obravnavali 1\,375\,631 grafov redov od 1 do 15. Iz
+tabele~\ref{tab:vsi-grafi} je razvidno, da je bil edini graf z bogatim
+kromatičnim indeksom večjim od 5 najden pri redu 5. Njegov bogati
+kromatični indeks je enak 6, graf pa je izomorfen grafu $H_0$ iz
+Domneve~\ref{dom:glavna}.
+
+
+
+S tem smo potrdili, da je $H_0$ edina izjema od obravnavane domneve med
+vsemi pregledanimi grafi.
+
+Pri vseh povezanih subkubičnih grafih reda od 6 do 15 je bila največja
+izračunana vrednost bogatega kromatičnega indeksa enaka 5. Število grafov,
+ki potrebujejo 5 barv, z redom hitro narašča. Pri grafih reda 15 jih je
+bilo takih 862\,498 od skupno 1\,016\,740.
+
+Rezultati so tako skladni z Domnevo~\ref{dom:glavna}: med vsemi
+preverjenimi povezanimi subkubičnimi grafi je edini graf, ki potrebuje
+šest barv, graf $H_0$. Seveda gre za računalniško preverjanje do reda 15,
+zato rezultati sami po sebi ne predstavljajo dokaza domneve za grafe
+poljubnega reda.
+
+\end{document}

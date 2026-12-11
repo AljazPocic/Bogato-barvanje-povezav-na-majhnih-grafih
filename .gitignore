@@ -7,3 +7,10 @@
 __pycache__/
 .DS_Store
 rezultati/rezultati_nal3.csv
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.run.xml
