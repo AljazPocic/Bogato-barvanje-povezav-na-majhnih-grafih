@@ -21,7 +21,7 @@ Projekt je razdeljen na tri naloge:
 - **Preverjanje na družinah grafov:** Domnevo smo preverili na različnih družinah subkubičnih grafov; na prizmah, Möbiusovih lestvah, posplošenih Petersenovih grafih, ravninskih grafih, fulerenih in snarkih.
 - **Preverjanje vseh majhnih grafov:** S programom `geng` smo generirali povezane subkubične grafe do reda \(15\) in za vsakega izračunali bogati kromatični indeks.
 
-### Struktura repozitorija
+## Struktura repozitorija
 
 - Mapa `docs` vsebuje kratek opis in končno poročilo projektne naloge.
 - Mapa `rezultati` vsebuje vse pridobljene rezultate testiranj, shranjene v datotekah CSV, ter grafe in druge prikaze rezultatov.
@@ -38,7 +38,7 @@ Projekt je razdeljen na tri naloge:
 - Mapa `podatki` vsebuje vhodne podatke za snarke.
 - Mapa `tests` vsebuje teste za preverjanje pravilnosti implementiranih funkcij.
 
-### Uporabljena orodja
+## Uporabljena orodja
 
 Pri izdelavi projekta smo uporabili:
 - Python
